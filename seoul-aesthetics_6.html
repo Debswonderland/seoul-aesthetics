@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Seoul Glow" />
+<title>Seoul Aesthetics</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f9; color: #1a1a2e; min-height: 100vh; }
+  .app { max-width: 430px; margin: 0 auto; background: #f5f4f9; min-height: 100vh; padding-bottom: 80px; }
+
+  /* Header */
+  .header { background: #fff; padding: 16px 16px 12px; border-bottom: 1px solid #ece9f8; position: sticky; top: 0; z-index: 100; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .header-logo { display: flex; align-items: center; gap: 8px; }
+  .logo-mark { width: 34px; height: 34px; background: linear-gradient(135deg, #7F77DD, #b8b2f0); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .logo-mark i { color: #fff; font-size: 18px; }
+  .header-titles h1 { font-size: 17px; font-weight: 700; color: #1a1a2e; }
+  .header-titles p { font-size: 11px; color: #888; margin-top: 1px; }
+  .updated-pill { background: #eef; color: #534AB7; font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 600; border: 1px solid #d0cdf5; }
+  .search-bar { display: flex; align-items: center; gap: 8px; background: #f5f4f9; border: 1px solid #e2e0f0; border-radius: 12px; padding: 9px 12px; }
+  .search-bar input { background: none; border: none; outline: none; font-size: 14px; color: #1a1a2e; flex: 1; font-family: inherit; }
+  .search-bar input::placeholder { color: #aaa; }
+  .search-bar i { color: #aaa; font-size: 16px; }
+
+  /* Bottom Nav */
+  .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: #fff; border-top: 1px solid #ece9f8; display: flex; z-index: 200; padding-bottom: env(safe-area-inset-bottom); }
+  .nav-btn { flex: 1; padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; border: none; background: none; cursor: pointer; font-family: inherit; }
+  .nav-btn i { font-size: 22px; color: #bbb; }
+  .nav-btn span { font-size: 10px; color: #bbb; }
+  .nav-btn.active i, .nav-btn.active span { color: #534AB7; }
+
+  /* Content */
+  .content { padding: 14px 14px 0; }
+
+  /* Filter pills */
+  .filter-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 14px; scrollbar-width: none; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-pill { flex-shrink: 0; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; border: 1px solid #ddd; background: #fff; color: #666; cursor: pointer; }
+  .filter-pill.active { background: #534AB7; color: #fff; border-color: #534AB7; }
+
+  /* Section label */
+  .section-label { font-size: 11px; font-weight: 700; color: #aaa; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 10px; }
+
+  /* Clinic cards */
+  .clinic-card { background: #fff; border-radius: 16px; border: 1px solid #ece9f8; padding: 15px; margin-bottom: 10px; }
+  .clinic-card.featured { border: 1.5px solid #7F77DD; }
+  .clinic-row1 { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .clinic-name { font-size: 15px; font-weight: 700; color: #1a1a2e; flex: 1; margin-right: 8px; }
+  .badge { font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+  .b-purple { background: #EEEDFE; color: #3C3489; }
+  .b-teal { background: #E1F5EE; color: #085041; }
+  .b-amber { background: #FAEEDA; color: #633806; }
+  .b-coral { background: #FAECE7; color: #4A1B0C; }
+  .b-pink { background: #FBEAF0; color: #4B1528; }
+  .clinic-addr { font-size: 12px; color: #888; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 4px; line-height: 1.4; }
+  .clinic-addr i { flex-shrink: 0; margin-top: 1px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+  .tag { font-size: 11px; padding: 3px 9px; background: #f5f4f9; border-radius: 20px; color: #555; }
+  .clinic-footer { display: flex; justify-content: space-between; align-items: center; }
+  .price-txt { font-size: 12px; color: #888; }
+  .price-txt strong { color: #1a1a2e; font-weight: 600; }
+  .stars { color: #F0A500; font-size: 13px; font-weight: 600; }
+  .clinic-website { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; font-size: 12px; color: #534AB7; font-weight: 500; text-decoration: none; background: #EEEDFE; padding: 5px 12px; border-radius: 20px; border: 1px solid #c8c4f0; }
+  .clinic-website i { font-size: 13px; }
+  .rec-section { margin-top: 10px; border-top: 1px solid #f0eefb; padding-top: 10px; }
+  .rec-label { font-size: 10px; font-weight: 700; color: #aaa; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 6px; }
+  .rec-clinic { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; }
+  .rec-num { width: 18px; height: 18px; border-radius: 50%; background: #EEEDFE; color: #534AB7; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .rec-info { flex: 1; }
+  .rec-name { font-size: 12px; font-weight: 700; color: #1a1a2e; }
+  .rec-why { font-size: 11px; color: #888; line-height: 1.4; margin-top: 1px; }
+  .rec-link { font-size: 11px; color: #534AB7; text-decoration: none; font-weight: 500; }
+  .boutique-card { background: #fff; border-radius: 16px; border: 1px solid #ece9f8; padding: 15px; margin-bottom: 10px; }
+  .boutique-vibe { font-size: 12px; color: #555; line-height: 1.5; margin: 6px 0 10px; font-style: italic; border-left: 3px solid #7F77DD; padding-left: 10px; }
+  .vol-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; background: #E1F5EE; color: #085041; padding: 3px 9px; border-radius: 20px; font-weight: 600; margin-bottom: 8px; }
+  .best-for-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+  .bf-tag { font-size: 11px; padding: 3px 9px; background: #EEEDFE; border-radius: 20px; color: #3C3489; font-weight: 500; }
+
+  /* Procedure category header */
+  .proc-category-header { display: flex; align-items: center; gap: 8px; margin: 18px 0 10px; }
+  .proc-category-header .cat-icon { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .proc-category-header .cat-title { font-size: 14px; font-weight: 700; color: #1a1a2e; }
+  .proc-category-header .cat-count { font-size: 11px; color: #aaa; margin-left: auto; }
+
+  /* Procedure item card */
+  .proc-card { background: #fff; border-radius: 14px; border: 1px solid #ece9f8; padding: 14px; margin-bottom: 8px; }
+  .proc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .proc-name { font-size: 14px; font-weight: 700; color: #1a1a2e; flex: 1; margin-right: 8px; }
+  .proc-desc { font-size: 12px; color: #666; line-height: 1.5; margin-bottom: 10px; }
+  .proc-meta-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .meta-chip { background: #f5f4f9; border-radius: 8px; padding: 5px 10px; }
+  .meta-chip .ml { font-size: 10px; color: #aaa; margin-bottom: 1px; }
+  .meta-chip .mv { font-size: 12px; font-weight: 600; color: #1a1a2e; }
+  .proc-price-bar { margin: 10px 0 4px; }
+  .bar-label-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .bar-label-row span { font-size: 11px; color: #aaa; }
+  .bar-label-row strong { font-size: 12px; color: #534AB7; font-weight: 700; }
+  .bar-bg { background: #f0eefb; height: 4px; border-radius: 4px; }
+  .bar-fill { background: linear-gradient(90deg, #7F77DD, #b8b2f0); height: 4px; border-radius: 4px; }
+
+  /* District cards */
+  .district-card { background: #fff; border-radius: 14px; border: 1px solid #ece9f8; padding: 14px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; }
+  .d-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .d-name { font-size: 14px; font-weight: 700; color: #1a1a2e; margin-bottom: 3px; }
+  .d-desc { font-size: 12px; color: #666; line-height: 1.4; margin-bottom: 6px; }
+  .d-chips { display: flex; gap: 8px; }
+  .d-chip { font-size: 11px; color: #888; background: #f5f4f9; padding: 3px 8px; border-radius: 8px; }
+
+  /* Tip cards */
+  .tip-card { background: #fff; border-radius: 14px; border: 1px solid #ece9f8; padding: 14px; margin-bottom: 8px; display: flex; gap: 12px; }
+  .tip-icon { width: 36px; height: 36px; border-radius: 10px; background: #EEEDFE; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .tip-icon i { font-size: 18px; color: #534AB7; }
+  .tip-title { font-size: 13px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+  .tip-text { font-size: 12px; color: #666; line-height: 1.5; }
+
+  /* Info banner */
+  .info-banner { background: #EEEDFE; border: 1px solid #c8c4f0; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+  .info-banner p { font-size: 12px; color: #534AB7; line-height: 1.5; }
+  .info-banner strong { font-weight: 700; }
+
+  /* Empty */
+  .empty { text-align: center; padding: 40px 20px; color: #aaa; font-size: 14px; }
+  .empty i { font-size: 40px; display: block; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div class="header-logo">
+        <div class="logo-mark"><i class="ti ti-sparkles"></i></div>
+        <div class="header-titles">
+          <h1>Seoul Aesthetics</h1>
+          <p>Clinics &amp; prices · Seoul 🇰🇷</p>
+        </div>
+      </div>
+      <div class="updated-pill">Jun 2026</div>
+    </div>
+    <div class="search-bar">
+      <i class="ti ti-search"></i>
+      <input type="text" id="searchInput" placeholder="Search clinics, procedures…" oninput="render()" />
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content" id="content"></div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-clinics" onclick="switchTab('clinics')">
+      <i class="ti ti-building-hospital"></i><span>Clinics</span>
+    </button>
+    <button class="nav-btn" id="nav-boutique" onclick="switchTab('boutique')">
+      <i class="ti ti-diamond"></i><span>Boutique</span>
+    </button>
+    <button class="nav-btn" id="nav-face" onclick="switchTab('face')">
+      <i class="ti ti-face-id"></i><span>Face</span>
+    </button>
+    <button class="nav-btn" id="nav-procedures" onclick="switchTab('procedures')">
+      <i class="ti ti-stethoscope"></i><span>Procedures</span>
+    </button>
+    <button class="nav-btn" id="nav-tips" onclick="switchTab('tips')">
+      <i class="ti ti-bulb"></i><span>Tips</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const clinics = [
+  { name:"JK Plastic Surgery Center", badge:"Top International", bc:"b-purple", address:"13 Apgujeong-ro 45-gil, Gangnam-gu, Seoul", district:"Apgujeong", tags:["Facial Contouring","Rhinoplasty","Breast Surgery","English Support"], from:"$3,700", to:"$15,000+", rating:"4.9", featured:true, cat:"surgical", website:"https://www.jkplastic.com/en/", websiteLabel:"jkplastic.com" },
+  { name:"Banobagi Plastic Surgery", badge:"Est. 2000", bc:"b-teal", address:"815 Nonhyeon-ro, Gangnam-gu (Yeoksam Stn Exit 6)", district:"Gangnam", tags:["Blepharoplasty","Fat Grafting","Breast Aug","Virtual Consult"], from:"$900", to:"$9,000+", rating:"4.8", featured:false, cat:"surgical", website:"https://eng.banobagi.com/", websiteLabel:"eng.banobagi.com" },
+  { name:"ID Hospital", badge:"Face Specialist", bc:"b-purple", address:"142 Dosan-daero, Gangnam-gu, Seoul (Sinsa Stn, Line 3)", district:"Sinsa-dong", tags:["V-line Surgery","Face Contouring","Rhinoplasty","Revisions"], from:"$2,500", to:"$12,000", rating:"4.8", featured:false, cat:"surgical", website:"https://eng.idhospital.com/", websiteLabel:"eng.idhospital.com" },
+  { name:"VIEW Plastic Surgery", badge:"19-Floor Facility", bc:"b-teal", address:"107 Bongeunsa-ro, Gangnam-gu, Seoul", district:"Gangnam", tags:["Breast Surgery","Facial Lifting","Body Contouring","Safety Focus"], from:"$2,000", to:"$10,000", rating:"4.7", featured:false, cat:"surgical", website:"https://www.viewplasticsurgery.com/en/", websiteLabel:"viewplasticsurgery.com" },
+  { name:"PPEUM Global Clinic", badge:"Best Value", bc:"b-amber", address:"470 Gangnam-daero, Gangnam-gu, Seoul (13F)", district:"Gangnam", tags:["Laser Therapy","Skin Boosters","Injectables","Rejuvenation"], from:"$50", to:"$800", rating:"4.7", featured:false, cat:"skin", website:"https://global.ppeum.com", websiteLabel:"global.ppeum.com" },
+  { name:"Eu:genes Skin Clinic", badge:"Medical Dermatology", bc:"b-teal", address:"Gangnam-gu, Seoul · WhatsApp: +82-10-5889-1519", district:"Gangnam", tags:["Acne & Scars","Pigmentation","RF Tightening","Custom Laser"], from:"$100", to:"$1,200", rating:"4.8", featured:false, cat:"skin", website:"https://www.gangnamwomenshealth.com/top-clinics-in-korea/best-skin-clinics-in-seoul", websiteLabel:"Contact via WhatsApp" },
+  { name:"Grand Plastic Surgery", badge:"100+ Countries", bc:"b-coral", address:"514-16 Sinsa-dong, Gangnam-gu, Seoul", district:"Gangnam", tags:["Body Contouring","Breast Surgery","Facial Procedures","International"], from:"$1,500", to:"$12,000", rating:"4.7", featured:false, cat:"surgical", website:"https://eng.grandsurgery.com/", websiteLabel:"eng.grandsurgery.com" },
+  { name:"Forena Clinic", badge:"Hongdae", bc:"b-amber", address:"Hongik University Stn (Line 2), Exit 9, Mapo-gu", district:"Hongdae", tags:["Skin Boosters","Aqua Peel","Ultherapy","English Staff"], from:"$50", to:"$900", rating:"4.7", featured:false, cat:"skin", website:"https://www.forenaclinic.com/", websiteLabel:"forenaclinic.com" },
+  { name:"Laurel Skin Clinic", badge:"Transparent Pricing", bc:"b-pink", address:"Cheongdam-dong, Gangnam-gu, Seoul · WhatsApp: +82-10-9923-6876", district:"Cheongdam", tags:["Skin Boosters","HIFU","Laser Programs","Value-Focused"], from:"$80", to:"$900", rating:"4.7", featured:false, cat:"skin", website:"https://www.seoulskindermatology.com/", websiteLabel:"seoulskindermatology.com" }
+];
+
+// Boutique clinics
+const boutiqueClinics = [
+  {
+    name: "Glow Clinic",
+    badge: "9.4 / 10 rated",
+    bc: "b-purple",
+    address: "Gangnam Station area, Gangnam-gu, Seoul",
+    district: "Gangnam",
+    vibe: "\"Sufficient time, appropriate treatment\" — doctor performs every procedure personally. Zero over-treating policy.",
+    bestFor: ["Injectables", "Lifting", "Natural results", "Facial analysis"],
+    priceRange: "$100 – $1,500",
+    rating: "9.4",
+    volume: "Low volume",
+    english: true,
+    tags: ["InMode RF", "Fillers", "Skin Boosters", "ECFMG-certified Dr"],
+    website: "https://aesthetics.today/reviews/best-aesthetic-clinics-in-seoul-korea",
+    websiteLabel: "View review"
+  },
+  {
+    name: "Liftique Dermatology Clinic",
+    badge: "Top 2% Dermatologists",
+    bc: "b-teal",
+    address: "Gangnam-gu, Seoul (near Gangnam Station)",
+    district: "Gangnam",
+    vibe: "Board-certified dermatologists only. Uses Mark-Vu & Morpheus 3D for precise skin analysis before any treatment. Every plan is photo-tracked.",
+    bestFor: ["Acne & Scars", "Pigmentation", "Lifting", "Diagnostic-led care"],
+    priceRange: "$80 – $1,200",
+    rating: "4.9",
+    volume: "Low–medium volume",
+    english: true,
+    tags: ["Morpheus 3D", "Fractional Laser", "Fillers", "Boosters"],
+    website: "https://www.dermatologyseoul.com/",
+    websiteLabel: "dermatologyseoul.com"
+  },
+  {
+    name: "New Star Skin Clinic",
+    badge: "Boutique Dermatology",
+    bc: "b-pink",
+    address: "Near Nonhyeon Station Exit 5, Gangnam-gu, Seoul",
+    district: "Nonhyeon",
+    vibe: "Deep skin analysis before device selection. Artistry-focused with emphasis on luminous, even-toned skin. Consultation-first approach.",
+    bestFor: ["Melasma", "Redness", "Lifting", "Glow"],
+    priceRange: "$80 – $900",
+    rating: "4.8",
+    volume: "Low volume",
+    english: true,
+    tags: ["Sylfirm X", "Pico Laser", "Rejuran", "Juvelook", "HIFU"],
+    website: "https://www.koreaskinclinic.com/",
+    websiteLabel: "koreaskinclinic.com"
+  },
+  {
+    name: "Laurel Skin Clinic",
+    badge: "Foreigner-Focused",
+    bc: "b-amber",
+    address: "Cheongdam-dong, Gangnam-gu · WhatsApp: +82-10-9923-6876",
+    district: "Cheongdam",
+    vibe: "Doctor-performed sessions, transparent pricing, full English guidance for every patient. No upselling — known for honesty and communication.",
+    bestFor: ["Skin Boosters", "Brightening", "Lifting", "Injectables"],
+    priceRange: "$80 – $900",
+    rating: "4.7",
+    volume: "Low–medium volume",
+    english: true,
+    tags: ["Hydrafacial", "Rejuran", "Juvelook", "Threads", "Botox"],
+    website: "https://www.seoulskindermatology.com/",
+    websiteLabel: "seoulskindermatology.com"
+  },
+  {
+    name: "Forena Clinic",
+    badge: "\"Most non-factory in Seoul\"",
+    bc: "b-coral",
+    address: "Hongik University Stn (Line 2), Exit 9, Mapo-gu",
+    district: "Hongdae",
+    vibe: "Repeatedly described by patients as the most boutique, non-factory clinic in Seoul. Elegant space, calm atmosphere, genuinely personalised consultations.",
+    bestFor: ["Stem Cell Therapy", "Lifting", "Skin Boosters", "Anti-aging"],
+    priceRange: "$80 – $1,200",
+    rating: "4.8",
+    volume: "Low volume",
+    english: true,
+    tags: ["Ultherapy", "Thermage", "Rejuran", "Exosomes", "Aqua Peel"],
+    website: "https://www.forenaclinic.com/",
+    websiteLabel: "forenaclinic.com"
+  },
+  {
+    name: "Jiwoo Skin Clinic",
+    badge: "Doctor-led Care",
+    bc: "b-teal",
+    address: "14F Meditower, 107 Teheran-ro, Gangnam-gu · WhatsApp: +82-10-7423-2505",
+    district: "Gangnam",
+    vibe: "Dr Kim personally analyses your skin before choosing devices. \"We take a personalized approach — not automated treatments.\" Results-focused, not volume-focused.",
+    bestFor: ["Skin Rejuvenation", "Lifting", "Anti-aging", "Acne"],
+    priceRange: "$80 – $1,000",
+    rating: "4.7",
+    volume: "Low volume",
+    english: true,
+    tags: ["HIFU", "RF Lifting", "Injectables", "Laser Rejuvenation"],
+    website: "https://www.gangnamskinclinic.com/",
+    websiteLabel: "gangnamskinclinic.com"
+  },
+  {
+    name: "Hongdae Beauty Blossom Clinic",
+    badge: "1-on-1 Only",
+    bc: "b-purple",
+    address: "Near Hongik University Station, Mapo-gu, Seoul",
+    district: "Hongdae",
+    vibe: "Explicitly prioritises one-on-one consultations over high-volume throughput. From consultation to procedure, every step is safety-first and personalised.",
+    bestFor: ["First-timers", "Pores & Acne", "Skin Boosters", "Budget-friendly"],
+    priceRange: "$50 – $500",
+    rating: "4.6",
+    volume: "Low volume",
+    english: true,
+    tags: ["Aqua Peel", "Skin Boosters", "Laser Toning", "Injectables"],
+    website: "https://creatrip.com/en/blog/14782",
+    websiteLabel: "Book via Creatrip"
+  }
+];
+
+// General procedures
+const procedures = [
+  { name:"Botox & Fillers", cat:"Injectables", min:100, max:500, dur:"30–60 min", down:"Minimal", pop:92, desc:"Wrinkle reduction and facial sculpting. Most clinics offer area-specific pricing (forehead, jaw, lips, nose)." },
+  { name:"Aqua Peel / Hydrafacial", cat:"Skin Care", min:50, max:100, dur:"45 min", down:"None", pop:88, desc:"Deep cleansing and hydration. Exfoliates, extracts, and infuses serums in one pass. Perfect pre-event glow." },
+  { name:"Dual Toning Laser", cat:"Laser", min:80, max:250, dur:"20–30 min", down:"None", pop:82, desc:"Pigmentation and brightening. Combines two laser wavelengths for uneven skin tone, melasma, and dullness." },
+  { name:"HIFU / Shurink Lifting", cat:"Lifting", min:200, max:800, dur:"60–90 min", down:"Minimal", pop:80, desc:"Ultrasound-based skin tightening. Very popular for jawline lifting and nasolabial fold improvement." },
+  { name:"Thermage / InMode RF", cat:"Lifting", min:300, max:1000, dur:"60–90 min", down:"Minimal", pop:75, desc:"Radiofrequency skin tightening for face and body. Stimulates collagen for gradual, natural tightening." },
+  { name:"Double Eyelid Surgery", cat:"Surgical", min:900, max:2200, dur:"1–2 hrs", down:"1–2 weeks", pop:90, desc:"Korea's most popular surgical procedure. Non-incisional (stitches) or incisional options available." },
+  { name:"Rhinoplasty", cat:"Surgical", min:3500, max:12000, dur:"2–3 hrs", down:"2–3 weeks", pop:82, desc:"Korean rhinoplasty focuses on natural harmony. Augmentation, tip refinement, or full restructuring." },
+  { name:"V-line / Jaw Reduction", cat:"Surgical", min:3700, max:9000, dur:"2–4 hrs", down:"4–6 weeks", pop:70, desc:"Facial bone contouring for a slimmer jawline. Seoul is world-renowned as the best destination for this." },
+  { name:"Fat Grafting", cat:"Surgical", min:1500, max:5000, dur:"1–2 hrs", down:"1–2 weeks", pop:72, desc:"Natural volume restoration using your own fat. Often combined with lifting or facial contouring." },
+  { name:"Acne Scar Treatment", cat:"Laser", min:150, max:600, dur:"30–60 min", down:"3–7 days", pop:78, desc:"Fractional CO2 or erbium laser resurfacing. Multiple sessions (3–5) recommended for best results." }
+];
+
+// Detailed face procedures
+const faceProcedures = [
+  {
+    category: "Skin Boosters", icon: "ti-droplet", color: "#E1F5EE", iconColor: "#0F6E56",
+    items: [
+      { name:"Rejuran (PDRN)", price:"$150–$300", dur:"30 min", down:"1–2 days", sessions:"3–5", desc:"Polynucleotide (salmon DNA) injections that repair skin at cellular level. Improves texture, elasticity, and reduces fine lines. One of Korea's most popular treatments.",
+        clinics:[{n:"Forena Clinic",why:"Renowned for Rejuran expertise; genuine products + calming post-care",url:"https://www.forenaclinic.com/"},{n:"Laurel Skin Clinic",why:"Doctor-performed, transparent pricing, full English support",url:"https://www.seoulskindermatology.com/"},{n:"New Star Clinic",why:"Deep skin analysis before injection; low-volume boutique setting",url:"https://www.koreaskinclinic.com/"}] },
+      { name:"Juvelook (PDLLA)", price:"$180–$350", dur:"30 min", down:"1–3 days", sessions:"3–4", desc:"Next-gen filler booster combining hyaluronic acid and PDLLA micro-particles. Stimulates long-term collagen production. Fuller, more lifted effect than Rejuran.",
+        clinics:[{n:"Liftique Dermatology",why:"Board-certified dermatologists; photo-tracks results across sessions",url:"https://www.dermatologyseoul.com/"},{n:"Forena Clinic",why:"Specialist in boosters + collagen-stimulating protocols",url:"https://www.forenaclinic.com/"},{n:"Laurel Skin Clinic",why:"Transparent pricing with English pre/post-care guidance",url:"https://www.seoulskindermatology.com/"}] },
+      { name:"Skinboosters (Restylane/Juvéderm)", price:"$150–$300", dur:"30 min", down:"1–2 days", sessions:"2–3", desc:"Classic HA microinjections for deep hydration and plumpness. Great for dry or dehydrated skin, especially in colder months.",
+        clinics:[{n:"PPEUM Global Clinic",why:"High volume of HA booster experience; multilingual staff",url:"https://global.ppeum.com"},{n:"Eu:genes Skin Clinic",why:"Medical dermatology-led, customised per skin type",url:"https://www.gangnamwomenshealth.com/top-clinics-in-korea/best-skin-clinics-in-seoul"},{n:"Jiwoo Skin Clinic",why:"Personalised skin analysis before product choice",url:"https://www.gangnamskinclinic.com/"}] },
+      { name:"Nucleofill / Polynucleotides", price:"$200–$400", dur:"30–45 min", down:"1–2 days", sessions:"3–4", desc:"Italian-origin PDRN injections, similar to Rejuran but with higher concentration. Excellent for under-eyes and sensitive skin areas.",
+        clinics:[{n:"Liftique Dermatology",why:"Uses Morpheus 3D analysis to target delicate zones precisely",url:"https://www.dermatologyseoul.com/"},{n:"New Star Clinic",why:"Boutique approach; careful device + product mapping per patient",url:"https://www.koreaskinclinic.com/"},{n:"Eu:genes Skin Clinic",why:"Medical-grade protocols for sensitive skin",url:"https://www.gangnamwomenshealth.com/top-clinics-in-korea/best-skin-clinics-in-seoul"}] },
+      { name:"Exosome Therapy", price:"$250–$500", dur:"45 min", down:"0–1 day", sessions:"2–3", desc:"Cutting-edge stem cell-derived exosomes injected or applied post-laser. Boosts healing, regeneration, and glow. Often combined with laser treatments.",
+        clinics:[{n:"Forena Clinic",why:"Signature stem cell & exosome protocols; regenerative medicine focus",url:"https://www.forenaclinic.com/"},{n:"Banobagi Plastic Surgery",why:"Offers hyperbaric oxygen + stem cell post-op recovery packages",url:"https://eng.banobagi.com/"},{n:"Liftique Dermatology",why:"Photo-tracked recovery; pairs exosomes with fractional laser",url:"https://www.dermatologyseoul.com/"}] }
+    ]
+  },
+  {
+    category: "Lifting & Tightening", icon: "ti-arrow-up", color: "#EEEDFE", iconColor: "#3C3489",
+    items: [
+      { name:"HIFU (Ultherapy)", price:"$300–$900", dur:"60–90 min", down:"Minimal", sessions:"1–2/yr", desc:"High-Intensity Focused Ultrasound that targets the SMAS layer (deep fascia). Non-surgical facelift effect. Results appear gradually over 3–6 months.",
+        clinics:[{n:"Forena Clinic",why:"Genuine Ultherapy tips; pain-management protocols; top-rated",url:"https://www.forenaclinic.com/"},{n:"PPEUM Global Clinic",why:"High experience volume with consistent lifting results",url:"https://global.ppeum.com"},{n:"Laurel Skin Clinic",why:"Doctor-performed; clear downtime & aftercare guidance",url:"https://www.seoulskindermatology.com/"}] },
+      { name:"Shurink Universe", price:"$250–$700", dur:"30–60 min", down:"Minimal", sessions:"1–2/yr", desc:"Korean HIFU device widely regarded as the gold standard in Seoul clinics. Faster and less painful than original Ultherapy with comparable results.",
+        clinics:[{n:"New Star Clinic",why:"Boutique setting; Shurink combined with pore-mapping consultation",url:"https://www.koreaskinclinic.com/"},{n:"Jiwoo Skin Clinic",why:"Personalised depth & intensity settings per facial structure",url:"https://www.gangnamskinclinic.com/"},{n:"PPEUM Global Clinic",why:"Competitive pricing; multilingual coordinators",url:"https://global.ppeum.com"}] },
+      { name:"Thermage FLX", price:"$400–$1,000", dur:"60–90 min", down:"Minimal", sessions:"1/yr", desc:"Monopolar radiofrequency targeting collagen in the dermis. Excellent for skin laxity, jowls, and overall firmness. One session lasts 1–2 years.",
+        clinics:[{n:"Forena Clinic",why:"Genuine FLX tips; known for thorough Thermage protocols",url:"https://www.forenaclinic.com/"},{n:"Liftique Dermatology",why:"Board-certified dermatologist adjusts settings for skin thickness",url:"https://www.dermatologyseoul.com/"},{n:"Eu:genes Skin Clinic",why:"Precision RF protocols; long-term outcome focus",url:"https://www.gangnamwomenshealth.com/top-clinics-in-korea/best-skin-clinics-in-seoul"}] },
+      { name:"InMode Forma / FaceTite", price:"$300–$1,200", dur:"45–90 min", down:"0–3 days", sessions:"1–3", desc:"RF microneedling platform with multiple handpieces. FaceTite is minimally invasive with probe inserted under skin for dramatic tightening.",
+        clinics:[{n:"Glow Clinic",why:"ECFMG-certified Dr performs InMode personally; zero over-treating policy",url:"https://aesthetics.today/reviews/best-aesthetic-clinics-in-seoul-korea"},{n:"Liftique Dermatology",why:"Morpheus 3D (InMode platform) is their signature device",url:"https://www.dermatologyseoul.com/"},{n:"Banobagi Plastic Surgery",why:"FaceTite available with surgical-level safety protocols",url:"https://eng.banobagi.com/"}] },
+      { name:"Thread Lift (PDO/PLLA)", price:"$500–$2,500", dur:"60–90 min", down:"3–7 days", sessions:"1 (lasts 1–2 yrs)", desc:"Dissolvable threads inserted under skin to physically lift sagging tissue. Barbed threads for lift, smooth threads for collagen stimulation. Very popular in Korea.",
+        clinics:[{n:"Liftique Dermatology",why:"Thread lift is a core specialty; natural result focus",url:"https://www.dermatologyseoul.com/"},{n:"New Star Clinic",why:"Combines threads with skin booster for compound collagen effect",url:"https://www.koreaskinclinic.com/"},{n:"Laurel Skin Clinic",why:"PDO threads offered with transparent pricing & full English follow-up",url:"https://www.seoulskindermatology.com/"}] },
+      { name:"Mint Lift", price:"$600–$2,000", dur:"60 min", down:"5–7 days", sessions:"1", desc:"Korean-developed bidirectional barbed thread lift. Stronger hold than standard PDO threads. Targets cheeks, jowls, and neck. Results last 12–18 months.",
+        clinics:[{n:"Banobagi Plastic Surgery",why:"Korean clinic experienced in Mint Lift since its early adoption",url:"https://eng.banobagi.com/"},{n:"Liftique Dermatology",why:"Precision placement; tailors barb density to facial structure",url:"https://www.dermatologyseoul.com/"},{n:"Jiwoo Skin Clinic",why:"Doctor-led; personalised lifting plan combining Mint Lift + RF",url:"https://www.gangnamskinclinic.com/"}] }
+    ]
+  },
+  {
+    category: "Injectables & Fillers", icon: "ti-needle", color: "#FAECE7", iconColor: "#993C1D",
+    items: [
+      { name:"Botox (Botulinum Toxin)", price:"$80–$200 per area", dur:"15–20 min", down:"None", sessions:"Every 4–6 months", desc:"Neurotoxin to relax muscles. Used for forehead lines, frown lines, crow's feet, jaw slimming (masseter), calf reduction, and excessive sweating.",
+        clinics:[{n:"PPEUM Global Clinic",why:"Board-certified doctors; very competitive Botox pricing",url:"https://global.ppeum.com"},{n:"Glow Clinic",why:"Dr performs all injections personally; precise dosing, natural results",url:"https://aesthetics.today/reviews/best-aesthetic-clinics-in-seoul-korea"},{n:"Laurel Skin Clinic",why:"Transparent per-unit pricing; no upsell approach",url:"https://www.seoulskindermatology.com/"}] },
+      { name:"Masseter Botox (Jaw Slim)", price:"$150–$300", dur:"15 min", down:"None", sessions:"Every 4–6 months", desc:"Botox injected into masseter muscles to slim the lower face. One of the most requested treatments by international visitors for a slimmer V-line appearance.",
+        clinics:[{n:"Glow Clinic",why:"Known for subtle jaw contouring; ECFMG-certified injector",url:"https://aesthetics.today/reviews/best-aesthetic-clinics-in-seoul-korea"},{n:"PPEUM Global Clinic",why:"High volume of jaw-slim Botox; excellent English coordination",url:"https://global.ppeum.com"},{n:"Jiwoo Skin Clinic",why:"Personalised dose mapped to jaw muscle size; natural slimming",url:"https://www.gangnamskinclinic.com/"}] },
+      { name:"Hyaluronic Acid Fillers", price:"$200–$600 per area", dur:"30–45 min", down:"1–3 days", sessions:"Every 9–18 months", desc:"Gel injections for volume, contouring, and wrinkle filling. Used in cheeks, lips, nose, chin, temples, and tear troughs.",
+        clinics:[{n:"Glow Clinic",why:"Glow Signature Volumizing Lift layers filler + RF + booster",url:"https://aesthetics.today/reviews/best-aesthetic-clinics-in-seoul-korea"},{n:"Liftique Dermatology",why:"Board-certified; photo-tracked filler plans across visits",url:"https://www.dermatologyseoul.com/"},{n:"Laurel Skin Clinic",why:"Full English guidance; honest about what filler can and cannot do",url:"https://www.seoulskindermatology.com/"}] },
+      { name:"Nose Filler (Non-surgical Rhinoplasty)", price:"$150–$350", dur:"15–20 min", down:"Minimal", sessions:"Every 9–12 months", desc:"HA filler injected along the nose bridge and tip to improve shape without surgery. Popular for dorsal hump correction and tip elevation.",
+        clinics:[{n:"Glow Clinic",why:"Dr performs nose fillers personally; known for precise natural shaping",url:"https://aesthetics.today/reviews/best-aesthetic-clinics-in-seoul-korea"},{n:"PPEUM Global Clinic",why:"High experience volume with nose filler; multilingual support",url:"https://global.ppeum.com"},{n:"Liftique Dermatology",why:"Structural analysis before injection to avoid vascular risk",url:"https://www.dermatologyseoul.com/"}] },
+      { name:"Lip Filler", price:"$150–$300", dur:"20–30 min", down:"1–3 days", sessions:"Every 6–12 months", desc:"Volume, shape, and definition to the lips. Korean aesthetic favors natural plumpness rather than dramatic augmentation.",
+        clinics:[{n:"Glow Clinic",why:"Zero over-treating ethos; natural Korean lip aesthetic",url:"https://aesthetics.today/reviews/best-aesthetic-clinics-in-seoul-korea"},{n:"Laurel Skin Clinic",why:"Honest consultations; will advise against over-filling",url:"https://www.seoulskindermatology.com/"},{n:"PPEUM Global Clinic",why:"Popular with tourists; English-speaking coordinators",url:"https://global.ppeum.com"}] },
+      { name:"Profhilo", price:"$200–$400", dur:"20 min", down:"1–2 days", sessions:"2 (1 month apart)", desc:"Ultra-pure HA bioremodelling injection (not a filler). Flows beneath the skin to hydrate and bio-stimulate. 5 injection points per side (BAP technique).",
+        clinics:[{n:"Forena Clinic",why:"Regenerative medicine speciality; Profhilo fits their collagen-rebuild focus",url:"https://www.forenaclinic.com/"},{n:"Eu:genes Skin Clinic",why:"Medically grounded approach; pairs Profhilo with long-term skin plans",url:"https://www.gangnamwomenshealth.com/top-clinics-in-korea/best-skin-clinics-in-seoul"},{n:"New Star Clinic",why:"Boutique setting; precise BAP technique with minimal trauma",url:"https://www.koreaskinclinic.com/"}] }
+    ]
+  },
+  {
+    category: "Laser Treatments", icon: "ti-bolt", color: "#FAEEDA", iconColor: "#854F0B",
+    items: [
+      { name:"PicoSure / PicoWay Laser", price:"$100–$300 per session", dur:"20–30 min", down:"1–3 days", sessions:"3–5", desc:"Picosecond laser for pigmentation, acne scars, and tattoo removal. Faster pulses than nanosecond lasers mean less heat damage and quicker recovery.",
+        clinics:[{n:"Eu:genes Skin Clinic",why:"Specialises in pigmentation management with precision laser protocols",url:"https://www.gangnamwomenshealth.com/top-clinics-in-korea/best-skin-clinics-in-seoul"},{n:"New Star Clinic",why:"Pico laser is a core offering; skin-mapped before treatment",url:"https://www.koreaskinclinic.com/"},{n:"Liftique Dermatology",why:"Board-certified dermatologist oversees laser; photo-tracked results",url:"https://www.dermatologyseoul.com/"}] },
+      { name:"Fraxel / Fractional CO2", price:"$200–$600 per session", dur:"30–45 min", down:"5–7 days", sessions:"2–4", desc:"Fractional laser resurfacing for acne scars, pores, and textural irregularities. Ablative (CO2) or non-ablative options depending on downtime tolerance.",
+        clinics:[{n:"Liftique Dermatology",why:"Scar remodelling is a core speciality; multi-phase fractional plans",url:"https://www.dermatologyseoul.com/"},{n:"Eu:genes Skin Clinic",why:"Combination laser protocols for efficiency and safety",url:"https://www.gangnamwomenshealth.com/top-clinics-in-korea/best-skin-clinics-in-seoul"},{n:"Forena Clinic",why:"Pairs fractional laser with exosomes for faster healing",url:"https://www.forenaclinic.com/"}] },
+      { name:"Clear + Brilliant", price:"$100–$200 per session", dur:"20–30 min", down:"2–3 days", sessions:"4–6", desc:"Gentle fractional laser for early signs of aging, dull skin, and overall glow. Minimal downtime makes it popular for regular maintenance.",
+        clinics:[{n:"PPEUM Global Clinic",why:"Popular maintenance laser; efficient appointment flow",url:"https://global.ppeum.com"},{n:"Jiwoo Skin Clinic",why:"Personalised settings per skin type; not one-size-fits-all",url:"https://www.gangnamskinclinic.com/"},{n:"New Star Clinic",why:"Boutique glow-focused clinic; Clear + Brilliant suits their approach",url:"https://www.koreaskinclinic.com/"}] },
+      { name:"IPL Photofacial", price:"$80–$200 per session", dur:"30 min", down:"2–5 days", sessions:"3–5", desc:"Intense Pulsed Light for redness, sun damage, and pigmentation. Targets blood vessels and melanin. Not recommended for dark skin tones.",
+        clinics:[{n:"Eu:genes Skin Clinic",why:"Confirms skin tone suitability before IPL; safe protocol focus",url:"https://www.gangnamwomenshealth.com/top-clinics-in-korea/best-skin-clinics-in-seoul"},{n:"Liftique Dermatology",why:"Dermatologist-led; pairs IPL with toning for comprehensive brightening",url:"https://www.dermatologyseoul.com/"},{n:"PPEUM Global Clinic",why:"Budget-friendly IPL; good for lighter skin tones",url:"https://global.ppeum.com"}] },
+      { name:"Laser Toning (Spectra)", price:"$60–$150 per session", dur:"20 min", down:"None", sessions:"5–10", desc:"Q-switched Nd:YAG laser at low fluence. Brightens skin, reduces melasma and pores. Often done weekly as a maintenance treatment in Seoul clinics.",
+        clinics:[{n:"PPEUM Global Clinic",why:"Most affordable laser toning in Gangnam; walk-in friendly",url:"https://global.ppeum.com"},{n:"Eu:genes Skin Clinic",why:"Melasma specialist; customised toning frequency and depth",url:"https://www.gangnamwomenshealth.com/top-clinics-in-korea/best-skin-clinics-in-seoul"},{n:"Hongdae Beauty Blossom",why:"Budget-friendly; 1-on-1 consultation before each session",url:"https://creatrip.com/en/blog/14782"}] }
+    ]
+  },
+  {
+    category: "Facial Contouring (Non-surgical)", icon: "ti-oval", color: "#FBEAF0", iconColor: "#72243E",
+    items: [
+      { name:"Kybella / Belkyra (Double Chin)", price:"$300–$700 per session", dur:"20–30 min", down:"5–10 days", sessions:"2–4", desc:"Deoxycholic acid injections that permanently destroy fat cells under the chin. Significant swelling for 1–2 weeks but results are permanent.",
+        clinics:[{n:"Liftique Dermatology",why:"Board-certified; thorough marking before injection to avoid nerves",url:"https://www.dermatologyseoul.com/"},{n:"Glow Clinic",why:"Conservative approach; avoids over-treatment to prevent sagging",url:"https://aesthetics.today/reviews/best-aesthetic-clinics-in-seoul-korea"},{n:"Jiwoo Skin Clinic",why:"Personalised dose mapping; combines with HIFU for full chin contouring",url:"https://www.gangnamskinclinic.com/"}] },
+      { name:"Cheekbone Filler", price:"$200–$500", dur:"20–30 min", down:"1–3 days", sessions:"Every 12–18 months", desc:"HA filler placed at the apex of the cheekbones for subtle lift and projection. Restores midface volume or creates more defined cheekbones.",
+        clinics:[{n:"Glow Clinic",why:"Part of their Volumizing Lift programme; subtle cheek sculpting",url:"https://aesthetics.today/reviews/best-aesthetic-clinics-in-seoul-korea"},{n:"Liftique Dermatology",why:"3D analysis before filler placement ensures facial symmetry",url:"https://www.dermatologyseoul.com/"},{n:"Laurel Skin Clinic",why:"Honest approach; will advise against over-volumising",url:"https://www.seoulskindermatology.com/"}] },
+      { name:"Chin Filler / Augmentation", price:"$150–$400", dur:"20 min", down:"Minimal", sessions:"Every 9–15 months", desc:"Filler along the chin to add length, projection, or improve chin shape. Can create a V-line effect when combined with masseter botox.",
+        clinics:[{n:"Glow Clinic",why:"Combines chin filler + jaw Botox for a non-surgical V-line",url:"https://aesthetics.today/reviews/best-aesthetic-clinics-in-seoul-korea"},{n:"PPEUM Global Clinic",why:"Popular chin filler package for tourists; affordable & experienced",url:"https://global.ppeum.com"},{n:"Liftique Dermatology",why:"Structural facial analysis before augmentation",url:"https://www.dermatologyseoul.com/"}] },
+      { name:"Temple Filler", price:"$200–$400", dur:"20 min", down:"1–2 days", sessions:"Every 12–18 months", desc:"Volume restoration to hollowed temples. Creates a more youthful, lifted appearance and improves the overall oval of the face.",
+        clinics:[{n:"Glow Clinic",why:"Temple filler is part of their full-face volumising assessments",url:"https://aesthetics.today/reviews/best-aesthetic-clinics-in-seoul-korea"},{n:"Liftique Dermatology",why:"High-risk zone treated conservatively by board-certified dermatologist",url:"https://www.dermatologyseoul.com/"},{n:"Eu:genes Skin Clinic",why:"Medical-grade approach to a vascularly sensitive area",url:"https://www.gangnamwomenshealth.com/top-clinics-in-korea/best-skin-clinics-in-seoul"}] }
+    ]
+  },
+  {
+    category: "Eye Area Treatments", icon: "ti-eye", color: "#E1F5EE", iconColor: "#085041",
+    items: [
+      { name:"Tear Trough Filler", price:"$200–$500", dur:"20–30 min", down:"1–3 days", sessions:"Every 12–18 months", desc:"HA filler in the under-eye hollow (tear trough). Reduces dark circles caused by volume loss. Requires an experienced injector — one of the trickiest areas to treat.",
+        clinics:[{n:"Glow Clinic",why:"ECFMG-certified Dr with known precision for delicate eye area",url:"https://aesthetics.today/reviews/best-aesthetic-clinics-in-seoul-korea"},{n:"Liftique Dermatology",why:"Morpheus 3D maps the under-eye structure before any injection",url:"https://www.dermatologyseoul.com/"},{n:"Eu:genes Skin Clinic",why:"Conservative technique; advises Rejuran I first for thin-skinned patients",url:"https://www.gangnamwomenshealth.com/top-clinics-in-korea/best-skin-clinics-in-seoul"}] },
+      { name:"Rejuran I (Eye Booster)", price:"$150–$300", dur:"20–30 min", down:"1–2 days", sessions:"3–4", desc:"Specialized Rejuran formula with lower viscosity for use around delicate eye area. Improves crepiness, fine lines, and dark circles caused by thin skin.",
+        clinics:[{n:"Forena Clinic",why:"Regenerative specialist; Rejuran I is part of their eye area protocol",url:"https://www.forenaclinic.com/"},{n:"New Star Clinic",why:"Boutique setting; gentle LED finish after eye-area treatments",url:"https://www.koreaskinclinic.com/"},{n:"Laurel Skin Clinic",why:"Doctor-performed; safe low-viscosity technique for eye zone",url:"https://www.seoulskindermatology.com/"}] },
+      { name:"Brow Lift (Botox)", price:"$80–$150", dur:"10–15 min", down:"None", sessions:"Every 3–4 months", desc:"Small amounts of botox placed strategically around the brow to elevate and arch. Can open up the eyes without surgery. Often combined with forehead botox.",
+        clinics:[{n:"Glow Clinic",why:"Dr personally maps brow position before every Botox session",url:"https://aesthetics.today/reviews/best-aesthetic-clinics-in-seoul-korea"},{n:"PPEUM Global Clinic",why:"Affordable brow lift Botox; high treatment volume = consistent results",url:"https://global.ppeum.com"},{n:"Jiwoo Skin Clinic",why:"Personalised muscle mapping; avoids the 'surprised look'",url:"https://www.gangnamskinclinic.com/"}] },
+      { name:"Lower Blepharoplasty (Fat Removal)", price:"$1,500–$3,500", dur:"45–60 min", down:"1–2 weeks", sessions:"1 (permanent)", desc:"Surgical removal or repositioning of under-eye fat bags. Transconjunctival approach leaves no external scars.",
+        clinics:[{n:"Banobagi Plastic Surgery",why:"Specialises in blepharoplasty; transconjunctival technique available",url:"https://eng.banobagi.com/"},{n:"JK Plastic Surgery",why:"KAHF-accredited; dedicated eye surgery team with surgical safety system",url:"https://www.jkplastic.com/en/"},{n:"ID Hospital",why:"Hospital-level safety for eye surgery; 30 in-patient beds",url:"https://eng.idhospital.com/"}] }
+    ]
+  }
+];
+
+const districts = [
+  { name:"Gangnam / Apgujeong", color:"#7F77DD", desc:"The 'Beauty Belt' — world's highest concentration of aesthetic clinics. Premium to luxury pricing. JK, Banobagi, ID Hospital, PPEUM all here.", price:"$50–$15,000+", count:"500+ clinics" },
+  { name:"Cheongdam-dong", color:"#1D9E75", desc:"Ultra-premium zone favored by celebrities. Quieter, more exclusive boutique-style clinics. Higher prices, exceptional service.", price:"$200–$15,000+", count:"50+ clinics" },
+  { name:"Sinsa-dong (Garosu-gil)", color:"#EF9F27", desc:"Trendy tree-lined street with cafes and boutiques. Close to ID Hospital. Good mix of surgical and non-surgical options.", price:"$100–$10,000", count:"80+ clinics" },
+  { name:"Hongdae", color:"#D85A30", desc:"Affordable and trendy. Popular with younger visitors. Great for skin treatments and non-invasive procedures.", price:"$50–$500", count:"100+ clinics" },
+  { name:"Myeongdong", color:"#D4537E", desc:"Most convenient for tourists in central Seoul. Best for quick skin sessions and budget treatments.", price:"$50–$400", count:"60+ clinics" }
+];
+
+const tips = [
+  { icon:"ti-calendar", title:"Book consultations before arrival", text:"Many top clinics (JK, Banobagi) offer virtual consultations. Book 2–4 weeks ahead, especially for surgical procedures." },
+  { icon:"ti-language", title:"English support is widely available", text:"In 2026, most top Gangnam clinics have strong English-speaking teams and multilingual patient portals." },
+  { icon:"ti-receipt", title:"VAT refund ended Dec 2025", text:"Korea's medical tourism Tax Free system ended in December 2025. Budget accordingly — no tax refunds on treatments anymore." },
+  { icon:"ti-certificate", title:"Check KAHF accreditation", text:"The Korea Accreditation for Healthcare Facilities is the gold standard. JK Plastic Surgery was the first plastic surgery clinic to receive it." },
+  { icon:"ti-clock", title:"Plan recovery time carefully", text:"Non-surgical: 0–2 days. Minor surgical (eyelid): 1–2 weeks. Major facial contouring / rhinoplasty: 3–6 weeks." },
+  { icon:"ti-stack", title:"Combine procedures for savings", text:"Bundling treatments (HIFU + skin booster + Botox) in one visit often comes at a reduced package price." },
+  { icon:"ti-shield-check", title:"Verify board certification", text:"Only trust clinics where surgeons are board-certified members of the Korean Society of Plastic and Reconstructive Surgeons (KSPRS)." },
+  { icon:"ti-needle", title:"Start with skin boosters if first-timer", text:"If it's your first Seoul trip, Rejuran or Juvelook skin boosters are low-risk, minimal downtime, and deliver noticeable results fast." }
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let activeTab = 'clinics';
+let activeFilter = 'all';
+
+function switchTab(tab) {
+  activeTab = tab;
+  activeFilter = 'all';
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-' + tab).classList.add('active');
+  document.getElementById('searchInput').value = '';
+  render();
+  window.scrollTo(0, 0);
+}
+
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function render() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const el = document.getElementById('content');
+
+  if (activeTab === 'clinics') renderClinics(el, q);
+  else if (activeTab === 'boutique') renderBoutique(el, q);
+  else if (activeTab === 'procedures') renderProcedures(el, q);
+  else if (activeTab === 'face') renderFace(el, q);
+  else if (activeTab === 'districts') renderDistricts(el);
+  else if (activeTab === 'tips') renderTips(el);
+}
+
+function renderClinics(el, q) {
+  const filters = [
+    {id:'all', label:'All'},
+    {id:'surgical', label:'Surgical'},
+    {id:'skin', label:'Skin & Laser'},
+  ];
+  let list = clinics.filter(c => {
+    const ms = !q || c.name.toLowerCase().includes(q) || c.tags.some(t => t.toLowerCase().includes(q)) || c.district.toLowerCase().includes(q);
+    const mf = activeFilter === 'all' || c.cat === activeFilter;
+    return ms && mf;
+  });
+
+  el.innerHTML = filterHtml(filters) + (list.length ? list.map(c => `
+    <div class="clinic-card ${c.featured ? 'featured' : ''}">
+      <div class="clinic-row1">
+        <div class="clinic-name">${c.name}</div>
+        <span class="badge ${c.bc}">${c.badge}</span>
+      </div>
+      <div class="clinic-addr"><i class="ti ti-map-pin" style="font-size:13px;flex-shrink:0"></i>${c.address}</div>
+      <div class="tags">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <div class="clinic-footer">
+        <div class="price-txt">From <strong>${c.from}</strong> — <strong>${c.to}</strong></div>
+        <div class="stars">★ ${c.rating}</div>
+      </div>
+      <a href="${c.website}" target="_blank" rel="noopener" class="clinic-website"><i class="ti ti-external-link"></i>${c.websiteLabel}</a>
+    </div>`).join('') : empty('No clinics found'));
+}
+
+function renderProcedures(el, q) {
+  const filters = [
+    {id:'all',label:'All'},{id:'Injectables',label:'Injectables'},{id:'Laser',label:'Laser'},
+    {id:'Lifting',label:'Lifting'},{id:'Surgical',label:'Surgical'},{id:'Skin Care',label:'Skin Care'}
+  ];
+  let list = procedures.filter(p => {
+    const ms = !q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+    const mf = activeFilter === 'all' || p.cat === activeFilter;
+    return ms && mf;
+  });
+
+  el.innerHTML = filterHtml(filters) + (list.length ? list.map(p => `
+    <div class="proc-card">
+      <div class="proc-top">
+        <div class="proc-name">${p.name}</div>
+        <span class="badge b-purple">${p.cat}</span>
+      </div>
+      <div class="proc-desc">${p.desc}</div>
+      <div class="proc-price-bar">
+        <div class="bar-label-row"><span>Price range</span><strong>$${p.min.toLocaleString()} – $${p.max.toLocaleString()}</strong></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${p.pop}%"></div></div>
+        <div class="bar-label-row"><span>Budget</span><span>Popularity ${p.pop}%</span></div>
+      </div>
+      <div class="proc-meta-row">
+        <div class="meta-chip"><div class="ml">Duration</div><div class="mv">${p.dur}</div></div>
+        <div class="meta-chip"><div class="ml">Downtime</div><div class="mv">${p.down}</div></div>
+      </div>
+    </div>`).join('') : empty('No procedures found'));
+}
+
+function renderFace(el, q) {
+  const allCats = faceProcedures.map(c => c.category);
+  const filters = [{id:'all',label:'All'}, ...allCats.map(c => ({id:c, label:c}))];
+
+  let html = filterHtml(filters);
+  html += `<div class="info-banner"><p><strong>Face Aesthetic Guide</strong> — Each treatment includes top clinic recommendations with reasons why they excel at it.</p></div>`;
+
+  faceProcedures.forEach(cat => {
+    if (activeFilter !== 'all' && activeFilter !== cat.category) return;
+    let items = cat.items.filter(i => !q || i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q));
+    if (!items.length) return;
+
+    html += `<div class="proc-category-header">
+      <div class="cat-icon" style="background:${cat.color}"><i class="ti ${cat.icon}" style="color:${cat.iconColor};font-size:16px"></i></div>
+      <div class="cat-title">${cat.category}</div>
+      <div class="cat-count">${items.length} treatments</div>
+    </div>`;
+
+    items.forEach(i => {
+      const recsHtml = i.clinics ? `
+        <div class="rec-section">
+          <div class="rec-label">Top clinics for this</div>
+          ${i.clinics.map((c,idx) => `
+            <div class="rec-clinic">
+              <div class="rec-num">${idx+1}</div>
+              <div class="rec-info">
+                <div class="rec-name">${c.n}</div>
+                <div class="rec-why">${c.why}</div>
+                <a href="${c.url}" target="_blank" rel="noopener" class="rec-link"><i class="ti ti-external-link" style="font-size:11px;vertical-align:-1px"></i> Visit website</a>
+              </div>
+            </div>`).join('')}
+        </div>` : '';
+
+      html += `<div class="proc-card">
+        <div class="proc-top">
+          <div class="proc-name">${i.name}</div>
+          <span class="badge b-purple">${i.price}</span>
+        </div>
+        <div class="proc-desc">${i.desc}</div>
+        <div class="proc-meta-row">
+          <div class="meta-chip"><div class="ml">Duration</div><div class="mv">${i.dur}</div></div>
+          <div class="meta-chip"><div class="ml">Downtime</div><div class="mv">${i.down}</div></div>
+          <div class="meta-chip"><div class="ml">Sessions</div><div class="mv">${i.sessions}</div></div>
+        </div>
+        ${recsHtml}
+      </div>`;
+    });
+  });
+
+  if (!html.includes('proc-card')) html += empty('No treatments found');
+  el.innerHTML = html;
+}
+
+function renderBoutique(el, q) {
+  const filters = [
+    {id:'all',label:'All'},{id:'Gangnam',label:'Gangnam'},{id:'Hongdae',label:'Hongdae'},
+    {id:'Cheongdam',label:'Cheongdam'},{id:'Nonhyeon',label:'Nonhyeon'}
+  ];
+  let list = boutiqueClinics.filter(c => {
+    const ms = !q || c.name.toLowerCase().includes(q) || c.tags.some(t=>t.toLowerCase().includes(q)) || c.vibe.toLowerCase().includes(q);
+    const mf = activeFilter === 'all' || c.district === activeFilter;
+    return ms && mf;
+  });
+
+  let html = filterHtml(filters);
+  html += `<div class="info-banner"><p><strong>Boutique & Low-Volume Clinics</strong> — Doctor-led, small-scale clinics where every patient gets personal attention. Not assembly-line. Not rushed.</p></div>`;
+
+  html += list.length ? list.map(c => `
+    <div class="boutique-card">
+      <div class="clinic-row1">
+        <div class="clinic-name">${c.name}</div>
+        <span class="badge ${c.bc}">${c.badge}</span>
+      </div>
+      <div class="vol-chip"><i class="ti ti-users" style="font-size:12px"></i>${c.volume}</div>
+      <div class="boutique-vibe">${c.vibe}</div>
+      <div class="clinic-addr"><i class="ti ti-map-pin" style="font-size:13px;flex-shrink:0"></i>${c.address}</div>
+      <div class="rec-label" style="margin:8px 0 5px">Best for</div>
+      <div class="best-for-row">${c.bestFor.map(b=>`<span class="bf-tag">${b}</span>`).join('')}</div>
+      <div class="tags">${c.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <div class="clinic-footer" style="margin-top:10px">
+        <div class="price-txt">Range: <strong>${c.priceRange}</strong></div>
+        <div class="stars">★ ${c.rating}</div>
+      </div>
+      <a href="${c.website}" target="_blank" rel="noopener" class="clinic-website"><i class="ti ti-external-link"></i>${c.websiteLabel}</a>
+    </div>`).join('') : empty('No boutique clinics found');
+
+  el.innerHTML = html;
+}
+
+function renderDistricts(el) {
+  el.innerHTML = `
+    <div class="info-banner"><p><strong>Seoul's Beauty Zones</strong> — Gangnam-gu alone hosts 500+ aesthetic clinics in just a few square kilometres. Choose your base by budget and procedure type.</p></div>
+    ${districts.map(d => `
+      <div class="district-card">
+        <div class="d-dot" style="background:${d.color}"></div>
+        <div>
+          <div class="d-name">${d.name}</div>
+          <div class="d-desc">${d.desc}</div>
+          <div class="d-chips">
+            <span class="d-chip">💰 ${d.price}</span>
+            <span class="d-chip">🏥 ${d.count}</span>
+          </div>
+        </div>
+      </div>`).join('')}`;
+}
+
+function renderTips(el) {
+  el.innerHTML = tips.map(t => `
+    <div class="tip-card">
+      <div class="tip-icon"><i class="ti ${t.icon}"></i></div>
+      <div>
+        <div class="tip-title">${t.title}</div>
+        <div class="tip-text">${t.text}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function filterHtml(filters) {
+  return `<div class="filter-row">${filters.map(f =>
+    `<button class="filter-pill ${activeFilter === f.id ? 'active' : ''}" onclick="setFilter('${f.id}',this)">${f.label}</button>`
+  ).join('')}</div>`;
+}
+
+function empty(msg) {
+  return `<div class="empty"><i class="ti ti-mood-sad"></i>${msg}</div>`;
+}
+
+// Init
+render();
+</script>
+</body>
+</html>
